@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Party — Dress for the Wrong Occasion</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            espresso: {
+              950: '#1D0F08',
+              900: '#2E180D',
+              800: '#462514',
+              700: '#63361E',
+            },
+            caramel: {
+              600: '#9B5628',
+              500: '#C4773B',
+              400: '#DF9B5F',
+              200: '#F5DEC4',
+              100: '#FBF2E6',
+            },
+            festive: {
+              red: '#C83E37',
+              redDark: '#992721',
+              pine: '#23533A',
+              pineLight: '#337552',
+              gold: '#E5A93C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 15%, #7C4422 0%, #3E2010 55%, #1E0E07 100%);
+      color: #FBF2E6;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle glass & warm card styling */
+    .warm-card {
+      background: rgba(46, 24, 13, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(223, 155, 95, 0.25);
+      box-shadow: 0 18px 40px -12px rgba(15, 7, 3, 0.65);
+    }
+
+    .warm-subcard {
+      background: rgba(29, 15, 8, 0.65);
+      border: 1px solid rgba(223, 155, 95, 0.18);
+    }
+
+    /* Floating Logo Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Pulse Glow for CTA */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 169, 60, 0.55); }
+      50% { box-shadow: 0 0 0 14px rgba(229, 169, 60, 0); }
+    }
+    .pulse-gold {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    /* Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Hide scrollbar for horizontal pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Envelope Cover Transition */
+    #cover-screen {
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cover-screen.opened {
+      opacity: 0;
+      transform: scale(1.06) translateY(-20px);
+      pointer-events: none;
+    }
+
+    /* Smooth accordion content */
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+    .accordion-body.open {
+      max-height: 220px;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-caramel-500 selection:text-white">
+
+  <!-- Gentle Falling Snow Particles -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- INTERACTIVE ENVELOPE / GIFT COVER SCREEN -->
+  <div id="cover-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-[#6B3A1E] via-[#3B1E0F] to-[#1A0C06]">
+    <div class="max-w-md w-full warm-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden border-2 border-caramel-400/40">
+      <!-- Decorative Corner Ribbons -->
+      <div class="absolute -top-10 -right-10 w-32 h-32 bg-festive-red/30 rounded-full blur-2xl"></div>
+      <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-festive-gold/20 rounded-full blur-2xl"></div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-festive-red/90 text-white text-xs font-semibold tracking-wider uppercase mb-5 shadow-md">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> You're Invited!
+      </div>
+
+      <!-- Custom Logo Emblem (Cat + Coffee Cup + Santa Hat matching uploaded logo) -->
+      <div class="w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5 rounded-3xl shadow-2xl overflow-hidden border-2 border-caramel-200/30 animate-float flex items-center justify-center"
+           style="background: radial-gradient(circle at 55% 85%, #B86B32 0%, #6A371A 60%, #43200E 100%);">
+        <!-- SVG Recreation + Fallback Image -->
+        <img src="IMG_1924.jpeg" alt="Christmas Party Logo" class="w-full h-full object-cover"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg viewBox="0 0 200 200" class="w-full h-full hidden p-3" xmlns="http://www.w3.org/2000/svg">
+          <!-- White Cat + Coffee Cup + Santa Hat Silhouette -->
+          <g fill="#FFFFFF">
+            <!-- Santa Hat on Left Ear -->
+            <path d="M52 84 C42 60, 48 34, 62 31 C73 29, 86 44, 92 56 C78 62, 62 72, 52 84 Z" />
+            <!-- Fluffy Hat Trim -->
+            <path d="M48 83 C46 78, 52 74, 57 76 C60 70, 67 68, 71 71 C75 64, 83 62, 87 65 C92 58, 99 58, 101 64 C104 68, 100 75, 95 76 C93 82, 86 85, 81 83 C77 89, 69 91, 65 88 C60 93, 51 92, 48 83 Z" />
+            <!-- Hat Pom-Pom -->
+            <circle cx="51" cy="95" r="6.5" />
+            <!-- Cat / Cup Body & Right Ear & Tail -->
+            <path d="M68 89 C84 91, 105 84, 122 65 C126 61, 132 63, 132 70 C131 92, 135 122, 146 144 C150 138, 152 128, 145 121 C138 114, 142 103, 151 103 C161 103, 165 113, 159 122 C155 128, 162 135, 165 143 C169 155, 158 168, 142 169 C125 170, 114 166, 98 166 C82 166, 70 170, 58 168 C46 166, 44 155, 50 144 C59 128, 65 107, 68 89 Z" />
+          </g>
+          <!-- Coffee Cup Cutout inside Body -->
+          <g fill="#5C2F16">
+            <!-- Cup Lid -->
+            <path d="M84 98 L116 98 C118 98, 119 103, 117 104 L83 104 C81 103, 82 98, 84 98 Z" />
+            <!-- Cup Body with curved cat paw/belly cutout -->
+            <path d="M83 108 L117 108 L113 130 C111 138, 95 136, 91 149 L83 108 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">
+        Christmas Party
+      </h1>
+      <p class="text-caramel-200 text-sm sm:text-base mb-6 leading-relaxed">
+        Get ready for good food, chaotic games, mystery gifts, and the most <span class="text-festive-gold font-semibold italic">unhinged outfits</span> of the year!
+      </p>
+
+      <button id="open-invite-btn"
+        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-festive-red via-[#D84A42] to-caramel-600 hover:from-festive-redDark hover:to-caramel-500 text-white font-display font-semibold text-lg shadow-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2.5 pulse-gold cursor-pointer">
+        <i data-lucide="mail-open" class="w-5 h-5"></i>
+        Tap to Open Invitation
+      </button>
+
+      <p class="text-xs text-caramel-200/60 mt-4">
+        White Serenity Villa • 13 Guests
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN INTERACTIVE INVITATION CONTENT -->
+  <main id="main-content" class="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-24 sm:pt-10">
+
+    <!-- Top Action Bar -->
+    <div class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2 text-xs font-medium text-caramel-200/90 bg-espresso-900/75 px-3 py-1.5 rounded-full border border-caramel-400/20">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Official Party Pass</span>
+      </div>
+
+      <button id="share-btn"
+        class="flex items-center gap-1.5 text-xs font-semibold bg-caramel-500/25 hover:bg-caramel-500/40 text-caramel-100 border border-caramel-400/30 px-3.5 py-2 rounded-full transition active:scale-95 cursor-pointer">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        <span>Copy Invite Link</span>
+      </button>
+    </div>
+
+    <!-- HERO CARD: LOGO + TITLE + THEME -->
+    <section class="warm-card rounded-3xl p-6 sm:p-8 text-center mb-6 relative overflow-hidden">
+      <!-- Subtle festive glow -->
+      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-festive-red via-festive-gold to-festive-pineLight"></div>
+
+      <!-- Logo -->
+      <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-4 rounded-3xl shadow-xl overflow-hidden border-2 border-caramel-200/35 animate-float flex items-center justify-center"
+           style="background: radial-gradient(circle at 55% 85%, #B86B32 0%, #6A371A 60%, #43200E 100%);">
+        <img src="IMG_1924.jpeg" alt="Christmas Party Logo" class="w-full h-full object-cover"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg viewBox="0 0 200 200" class="w-full h-full hidden p-2.5" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#FFFFFF">
+            <path d="M52 84 C42 60, 48 34, 62 31 C73 29, 86 44, 92 56 C78 62, 62 72, 52 84 Z" />
+            <path d="M48 83 C46 78, 52 74, 57 76 C60 70, 67 68, 71 71 C75 64, 83 62, 87 65 C92 58, 99 58, 101 64 C104 68, 100 75, 95 76 C93 82, 86 85, 81 83 C77 89, 69 91, 65 88 C60 93, 51 92, 48 83 Z" />
+            <circle cx="51" cy="95" r="6.5" />
+            <path d="M68 89 C84 91, 105 84, 122 65 C126 61, 132 63, 132 70 C131 92, 135 122, 146 144 C150 138, 152 128, 145 121 C138 114, 142 103, 151 103 C161 103, 165 113, 159 122 C155 128, 162 135, 165 143 C169 155, 158 168, 142 169 C125 170, 114 166, 98 166 C82 166, 70 170, 58 168 C46 166, 44 155, 50 144 C59 128, 65 107, 68 89 Z" />
+          </g>
+          <g fill="#5C2F16">
+            <path d="M84 98 L116 98 C118 98, 119 103, 117 104 L83 104 C81 103, 82 98, 84 98 Z" />
+            <path d="M83 108 L117 108 L113 130 C111 138, 95 136, 91 149 L83 108 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <p class="uppercase tracking-[0.22em] text-xs font-bold text-caramel-400 mb-1">Holiday Gathering</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight mb-5">
+        Christmas Party
+      </h1>
+
+      <!-- Theme Callout Box -->
+      <div class="warm-subcard rounded-2xl p-4 sm:p-5 border border-festive-gold/40 bg-gradient-to-br from-espresso-900/90 to-festive-redDark/30">
+        <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-festive-gold mb-1.5">
+          <i data-lucide="shirt" class="w-4 h-4"></i> Dress Code Theme
+        </div>
+        <h2 class="font-serif italic text-2xl sm:text-3xl font-bold text-white mb-2">
+          “Dress for the Wrong Occasion”
+        </h2>
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-festive-gold text-espresso-950 font-bold text-xs sm:text-sm shadow-md mb-4">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>Prize for the winner so make an effort!</span>
+        </div>
+
+        <!-- Interactive Outfit Spinner -->
+        <div class="pt-3 border-t border-caramel-400/15">
+          <button id="spin-outfit-btn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-caramel-500/25 hover:bg-caramel-500/40 text-caramel-100 text-xs sm:text-sm font-semibold border border-caramel-400/30 transition active:scale-95 cursor-pointer">
+            <i data-lucide="shuffle" class="w-4 h-4 text-festive-gold"></i>
+            <span>Need Outfit Inspo? Spin an Idea!</span>
+          </button>
+          <p id="outfit-idea-display" class="text-xs sm:text-sm text-caramel-200 mt-2.5 min-h-[1.25rem] font-medium transition-all"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK NAVIGATION PILLS -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 sticky top-2 z-30">
+      <a href="#venue-section" class="shrink-0 px-4 py-2 rounded-full bg-espresso-900/90 hover:bg-caramel-600 text-caramel-100 text-xs font-semibold border border-caramel-400/25 shadow-md transition">📍 Venue</a>
+      <a href="#gifts-section" class="shrink-0 px-4 py-2 rounded-full bg-espresso-900/90 hover:bg-caramel-600 text-caramel-100 text-xs font-semibold border border-caramel-400/25 shadow-md transition">🎁 Exchange Gift</a>
+      <a href="#food-section" class="shrink-0 px-4 py-2 rounded-full bg-espresso-900/90 hover:bg-caramel-600 text-caramel-100 text-xs font-semibold border border-caramel-400/25 shadow-md transition">🍖 Food Menu</a>
+      <a href="#games-section" class="shrink-0 px-4 py-2 rounded-full bg-espresso-900/90 hover:bg-caramel-600 text-caramel-100 text-xs font-semibold border border-caramel-400/25 shadow-md transition">🎲 Games</a>
+      <a href="#rsvp-section" class="shrink-0 px-4 py-2 rounded-full bg-festive-red hover:bg-festive-redDark text-white text-xs font-semibold shadow-md transition">✅ Check-In</a>
+    </nav>
+
+    <!-- 1. VENUE CARD -->
+    <section id="venue-section" class="warm-card rounded-3xl p-6 mb-6 scroll-mt-16">
+      <div class="flex items-start justify-between gap-4 flex-wrap sm:flex-nowrap">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-festive-pine/60 border border-emerald-400/30 flex items-center justify-center shrink-0 text-emerald-300">
+            <i data-lucide="map-pin" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-caramel-400">Location & Venue</span>
+            <h3 class="font-display text-2xl font-bold text-white mt-0.5">White Serenity Villa</h3>
+            <p class="text-xs sm:text-sm text-caramel-200/80 mt-1">
+              Tap the button to launch directions on Google Maps.
+            </p>
+          </div>
+        </div>
+
+        <a href="https://maps.app.goo.gl/YvPnF7bdLXFoe7XR7?g_st=ic" target="_blank" rel="noopener noreferrer"
+           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-festive-pine to-festive-pineLight hover:brightness-110 text-white font-semibold text-sm shadow-lg transition active:scale-95">
+          <i data-lucide="navigation" class="w-4 h-4"></i>
+          <span>Open Google Maps</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. EXCHANGE GIFT ("SOMETHING SOMETHING") -->
+    <section id="gifts-section" class="warm-card rounded-3xl p-6 mb-6 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-festive-gold">Gift Exchange</span>
+          <h3 class="font-display text-2xl font-bold text-white">Something Something</h3>
+          <p class="text-xs sm:text-sm text-caramel-200/85">Assigned by category — bring your best pick!</p>
+        </div>
+
+        <!-- Budget Pill -->
+        <div class="warm-subcard px-4 py-2.5 rounded-2xl border border-festive-gold/35 text-left sm:text-right">
+          <div class="text-xs text-caramel-200/75">Minimum Budget</div>
+          <div class="font-display text-lg font-bold text-festive-gold">₱50 / head</div>
+          <div class="text-[11px] text-caramel-200/70">₱50 × 13 = <span class="font-semibold text-white">₱650</span></div>
+        </div>
+      </div>
+
+      <!-- VIP Special Highlight: Ma'am Abbey & Ma'am Kei -->
+      <div class="rounded-2xl p-4 mb-5 bg-gradient-to-r from-festive-red/35 via-caramel-600/35 to-festive-gold/25 border border-festive-gold/50 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-festive-gold text-espresso-950 flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="crown" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-festive-gold">VIP Category</div>
+            <div class="font-display text-base sm:text-lg font-bold text-white">Ma'am Abbey & Ma'am Kei</div>
+          </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-xl bg-espresso-950/80 border border-festive-gold/40 text-festive-gold font-bold text-xs sm:text-sm shrink-0">
+          ✨ Something Special
+        </span>
+      </div>
+
+      <!-- Search Filter Input -->
+      <div class="relative mb-4">
+        <i data-lucide="search" class="w-4 h-4 text-caramel-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="gift-search" type="text" placeholder="Search your name or category (e.g., Kim, sweet, wear)..."
+          class="w-full pl-10 pr-4 py-3 rounded-2xl bg-espresso-950/80 border border-caramel-400/25 text-sm text-white placeholder-caramel-200/45 focus:outline-none focus:border-festive-gold transition" />
+      </div>
+
+      <!-- Gift Assignments Grid -->
+      <div id="gift-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 3. FOOD MENU & BREAKDOWN -->
+    <section id="food-section" class="warm-card rounded-3xl p-6 mb-6 scroll-mt-16">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-caramel-400">Holiday Feast</span>
+          <h3 class="font-display text-2xl font-bold text-white">Food Menu</h3>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-caramel-500/20 border border-caramel-400/30 flex items-center justify-center text-caramel-400">
+          <i data-lucide="utensils" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="warm-subcard rounded-2xl p-3.5 flex items-center gap-3">
+          <span class="text-xl">🍖</span>
+          <span class="font-medium text-sm sm:text-base text-caramel-100">Pork Ribs Kaldereta</span>
+        </div>
+
+        <div class="warm-subcard rounded-2xl p-3.5 flex items-center gap-3">
+          <span class="text-xl">🥩</span>
+          <span class="font-medium text-sm sm:text-base text-caramel-100">Roast Beef</span>
+        </div>
+
+        <div class="warm-subcard rounded-2xl p-3.5 flex items-center gap-3">
+          <span class="text-xl">🥓</span>
+          <span class="font-medium text-sm sm:text-base text-caramel-100">Samgy</span>
+        </div>
+
+        <div class="warm-subcard rounded-2xl p-3.5 flex items-center gap-3">
+          <span class="text-xl">🍿</span>
+          <span class="font-medium text-sm sm:text-base text-caramel-100">Chips, etc.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PARTY GAMES -->
+    <section id="games-section" class="warm-card rounded-3xl p-6 mb-6 scroll-mt-16">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-festive-red">Entertainment</span>
+          <h3 class="font-display text-2xl font-bold text-white">Party Games Lineup</h3>
+          <p class="text-xs text-caramel-200/75">Tap any game to view quick mechanics</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-festive-red/20 border border-festive-red/35 flex items-center justify-center text-festive-red">
+          <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="space-y-3" id="games-accordion">
+        <!-- Game 1 -->
+        <div class="warm-subcard rounded-2xl overflow-hidden transition">
+          <button type="button" class="game-toggle w-full p-4 flex items-center justify-between text-left gap-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-caramel-500/25 text-festive-gold font-display font-bold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h4 class="font-display font-bold text-base sm:text-lg text-white">Tumpakners Game</h4>
+                <p class="text-xs text-caramel-200/80">Same answer at the same time by pair</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-caramel-400 transition-transform duration-300 shrink-0"></i>
+          </button>
+          <div class="accordion-body px-4 pb-4 text-xs sm:text-sm text-caramel-200/90 border-t border-caramel-400/10 pt-2.5">
+            Pairs stand back-to-back or face each other. When a category/prompt is called, both partners must shout the <strong>exact same word</strong> at the exact same time to score a point!
+          </div>
+        </div>
+
+        <!-- Game 2 -->
+        <div class="warm-subcard rounded-2xl overflow-hidden transition">
+          <button type="button" class="game-toggle w-full p-4 flex items-center justify-between text-left gap-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-caramel-500/25 text-festive-gold font-display font-bold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h4 class="font-display font-bold text-base sm:text-lg text-white">Head, Shoulder, Knees, Cup</h4>
+                <p class="text-xs text-caramel-200/80">Fast reflexes & intense cup-grabbing showdown</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-caramel-400 transition-transform duration-300 shrink-0"></i>
+          </button>
+          <div class="accordion-body px-4 pb-4 text-xs sm:text-sm text-caramel-200/90 border-t border-caramel-400/10 pt-2.5">
+            Players face off with a cup between them. Follow the host's commands ("Head! Shoulders! Knees!")—the moment they shout <strong>"CUP!"</strong>, grab it first to advance!
+          </div>
+        </div>
+
+        <!-- Game 3 -->
+        <div class="warm-subcard rounded-2xl overflow-hidden transition">
+          <button type="button" class="game-toggle w-full p-4 flex items-center justify-between text-left gap-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-caramel-500/25 text-festive-gold font-display font-bold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h4 class="font-display font-bold text-base sm:text-lg text-white">Sabon & Lollipop</h4>
+                <p class="text-xs text-caramel-200/80">Lick or smell game — dare to risk it?</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-caramel-400 transition-transform duration-300 shrink-0"></i>
+          </button>
+          <div class="accordion-body px-4 pb-4 text-xs sm:text-sm text-caramel-200/90 border-t border-caramel-400/10 pt-2.5">
+            Blindfolded or mystery choice: is it a sweet lollipop or a bar of soap? Decide whether to <strong>lick or smell</strong>—choose wisely or get a soapy surprise!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE GUEST CHECK-IN -->
+    <section id="rsvp-section" class="warm-card rounded-3xl p-6 scroll-mt-16 border-2 border-caramel-400/30">
+      <div class="text-center mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-festive-gold">Guest Roster Check-In</span>
+        <h3 class="font-display text-2xl font-bold text-white">Confirm Your Attendance</h3>
+        <p class="text-xs sm:text-sm text-caramel-200/80 mt-1">Select your name to confirm your outfit & exchange gift readiness!</p>
+      </div>
+
+      <form id="rsvp-form" class="space-y-4">
+        <div>
+          <label for="guest-select" class="block text-xs font-semibold text-caramel-200 mb-1.5">Who's checking in?</label>
+          <select id="guest-select" required
+            class="w-full px-4 py-3.5 rounded-2xl bg-espresso-950 border border-caramel-400/30 text-sm text-white focus:outline-none focus:border-festive-gold">
+            <option value="" disabled selected>-- Choose your name --</option>
+            <option value="Ma'am Abbey">Ma'am Abbey (Something Special)</option>
+            <option value="Ma'am Kei">Ma'am Kei (Something Special)</option>
+            <option value="Kim">Kim (Something useful)</option>
+            <option value="Ki">Ki (Something funny)</option>
+            <option value="Mam Karla">Mam Karla (Something sweet)</option>
+            <option value="Eljay">Eljay (Something soft)</option>
+            <option value="Lester">Lester (Something unexpected)</option>
+            <option value="Dhenz">Dhenz (Something you can eat)</option>
+            <option value="Piux">Piux (Something you can wear)</option>
+            <option value="Shane">Shane (Something relaxing)</option>
+            <option value="Eysa">Eysa (Something aesthetic)</option>
+            <option value="Dot">Dot (Something that smells good)</option>
+            <option value="Mam Jackey">Mam Jackey (Something you can use every day)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="warm-subcard p-3.5 rounded-2xl flex items-center gap-3 cursor-pointer hover:border-caramel-400/40 transition">
+            <input type="checkbox" id="check-outfit" class="w-4 h-4 accent-festive-gold rounded" checked />
+            <span class="text-xs sm:text-sm text-caramel-100">Wrong Occasion outfit ready!</span>
+          </label>
+          <label class="warm-subcard p-3.5 rounded-2xl flex items-center gap-3 cursor-pointer hover:border-caramel-400/40 transition">
+            <input type="checkbox" id="check-gift" class="w-4 h-4 accent-festive-gold rounded" checked />
+            <span class="text-xs sm:text-sm text-caramel-100">Exchange gift secured!</span>
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-festive-red to-caramel-600 hover:brightness-110 text-white font-display font-bold text-base sm:text-lg shadow-lg transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="party-popper" class="w-5 h-5"></i>
+          <span>I'm Ready for the Party!</span>
+        </button>
+      </form>
+
+      <!-- Checked-in Badges Display -->
+      <div id="checked-in-container" class="mt-5 pt-4 border-t border-caramel-400/15 hidden">
+        <div class="text-xs font-semibold text-caramel-300 mb-2 flex items-center justify-between">
+          <span>Confirmed Ready (<span id="checked-count">0</span>/13):</span>
+          <span class="text-[11px] text-emerald-400">Saved on device</span>
+        </div>
+        <div id="checked-in-badges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-caramel-200/50 mt-8">
+      See you at White Serenity Villa! 🎄☕
+    </footer>
+  </main>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-espresso-950 border border-festive-gold/50 text-white text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // 1. Envelope Cover Screen Logic
+    const coverScreen = document.getElementById('cover-screen');
+    const openInviteBtn = document.getElementById('open-invite-btn');
+
+    openInviteBtn.addEventListener('click', () => {
+      coverScreen.classList.add('opened');
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#C83E37', '#E5A93C', '#23533A', '#FFFFFF']
+        });
+      }
+    });
+
+    // 2. Wrong Occasion Outfit Idea Spinner
+    const outfitIdeas = [
+      "🤿 Full Scuba Diving Gear (goggles + snorkel included)",
+      "👰 Wedding Veil & Formal Gown at a casual villa",
+      "🥋 Taekwondo / Karate Uniform with black belt",
+      "🛌 Silk Pajamas, Fuzzy Slippers & Eye Mask",
+      "🎿 Heavy Winter Ski Suit & Snow Goggles",
+      "🏋️ Full Gym Bro Outfit with protein shaker",
+      "🎓 Graduation Toga & Cap",
+      "👨‍⚕️ Hospital Scrubs & Stethoscope",
+      "🏖️ Hawaiian Shirt, Floaties & Sunblock on nose",
+      "🤵 Red Carpet Tuxedo with sunglasses"
+    ];
+    let lastIdeaIdx = -1;
+    const spinOutfitBtn = document.getElementById('spin-outfit-btn');
+    const outfitDisplay = document.getElementById('outfit-idea-display');
+
+    spinOutfitBtn.addEventListener('click', () => {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * outfitIdeas.length);
+      } while (idx === lastIdeaIdx);
+      lastIdeaIdx = idx;
+      outfitDisplay.textContent = outfitIdeas[idx];
+    });
+
+    // 3. Exchange Gift Roster & Live Filter
+    const giftAssignments = [
+      { name: "Kim", item: "Something useful", emoji: "🛠️" },
+      { name: "Ki", item: "Something funny", emoji: "😂" },
+      { name: "Mam Karla", item: "Something sweet", emoji: "🍬" },
+      { name: "Eljay", item: "Something soft", emoji: "🧸" },
+      { name: "Lester", item: "Something unexpected", emoji: "🤯" },
+      { name: "Dhenz", item: "Something you can eat", emoji: "🍪" },
+      { name: "Piux", item: "Something you can wear", emoji: "🧢" },
+      { name: "Shane", item: "Something relaxing", emoji: "🕯️" },
+      { name: "Eysa", item: "Something aesthetic", emoji: "✨" },
+      { name: "Dot", item: "Something that smells good", emoji: "🌸" },
+      { name: "Mam Jackey", item: "Something you can use every day", emoji: "☕" }
+    ];
+
+    const giftListEl = document.getElementById('gift-list');
+    const giftSearchEl = document.getElementById('gift-search');
+
+    function renderGifts(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = giftAssignments.filter(g =>
+        g.name.toLowerCase().includes(q) || g.item.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        giftListEl.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-caramel-200/70">No matching name or category found.</div>`;
+        return;
+      }
+
+      giftListEl.innerHTML = filtered.map(g => `
+        <div class="warm-subcard rounded-2xl p-3.5 flex items-center justify-between gap-2 hover:border-caramel-400/40 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">${g.emoji}</span>
+            <span class="font-display font-bold text-sm sm:text-base text-white truncate">${g.name}</span>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-caramel-500/20 text-caramel-100 border border-caramel-400/20 text-right">
+            ${g.item}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    renderGifts();
+    giftSearchEl.addEventListener('input', (e) => renderGifts(e.target.value));
+
+    // 4. Party Games Accordion
+    document.querySelectorAll('.game-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const body = btn.nextElementSibling;
+        const icon = btn.querySelector('[data-lucide="chevron-down"]');
+        body.classList.toggle('open');
+        if (icon) {
+          icon.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+      });
+    });
+
+    // 6. Interactive Guest Check-in with LocalStorage & Confetti
+    const rsvpForm = document.getElementById('rsvp-form');
+    const guestSelect = document.getElementById('guest-select');
+    const checkedContainer = document.getElementById('checked-in-container');
+    const checkedBadges = document.getElementById('checked-in-badges');
+    const checkedCount = document.getElementById('checked-count');
+
+    let confirmedGuests = JSON.parse(localStorage.getItem('xmas_party_confirmed') || '[]');
+
+    function renderConfirmedGuests() {
+      if (confirmedGuests.length === 0) {
+        checkedContainer.classList.add('hidden');
+        return;
+      }
+      checkedContainer.classList.remove('hidden');
+      checkedCount.textContent = confirmedGuests.length;
+      checkedBadges.innerHTML = confirmedGuests.map(name => `
+        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-festive-pine/60 border border-emerald-400/30 text-emerald-200 text-xs font-medium">
+          ✓ ${name}
+        </span>
+      `).join('');
+    }
+
+    renderConfirmedGuests();
+
+    rsvpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selected = guestSelect.value;
+      if (!selected) return;
+
+      if (!confirmedGuests.includes(selected)) {
+        confirmedGuests.push(selected);
+        localStorage.setItem('xmas_party_confirmed', JSON.stringify(confirmedGuests));
+      }
+      renderConfirmedGuests();
+
+      showToast(`Woohoo! ${selected} is officially locked in! 🎄`);
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          spread: 75,
+          origin: { y: 0.7 },
+          colors: ['#C83E37', '#E5A93C', '#23533A', '#FFFFFF']
+        });
+      }
+    });
+
+    // 7. Copy Invite Link / Details Button
+    const shareBtn = document.getElementById('share-btn');
+    shareBtn.addEventListener('click', () => {
+      const shareText = `🎄 CHRISTMAS PARTY INVITATION 🎄\nTheme: Dress for the Wrong Occasion (Prize for the winner!)\nVenue: White Serenity Villa (https://maps.app.goo.gl/YvPnF7bdLXFoe7XR7?g_st=ic)\nExchange Gift: ₱50 min (Something Something by category)\nSee you there!`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = window.location.href.startsWith('http') ? window.location.href : shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Invitation link & details copied to clipboard!');
+    });
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 3000);
+    }
+
+    // 8. Gentle Falling Snow Canvas Animation
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeCanvas();
+      flakes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 1,
+        speedY: Math.random() * 0.8 + 0.35,
+        speedX: (Math.random() - 0.5) * 0.4,
+        opacity: Math.random() * 0.5 + 0.2
+      }));
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 248, 240, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX;
+
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      initSnow();
+      animateSnow();
+    });
+  </script>
+</body>
+</html>
